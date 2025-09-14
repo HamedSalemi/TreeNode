@@ -1,0 +1,11 @@
+﻿@using TreeNodeView = TreeNode.Web.Dto.TreeNodeView
+@model List<TreeNodeView>
+
+@foreach (var node in Model)
+{
+    var vd = new ViewDataDictionary(ViewData)
+    {
+        ["Level"] = (int)(ViewData["Level"] ?? 0)
+    };
+    @Html.Partial("_TreeRow", node, vd)
+}

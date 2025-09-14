@@ -1,0 +1,28 @@
+﻿@model TreeNode
+
+@{
+    ViewData["Title"] = "حذف نود";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-danger text-white fw-bold">
+        <i class="bi bi-trash"></i> @ViewData["Title"]
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            آیا از حذف "<strong>@Model.Title</strong>" مطمئن هستید؟
+            <br />
+            <small class="text-muted">تمام فرزندان این نود نیز حذف خواهند شد.</small>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> حذف
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-right"></i> انصراف
+            </a>
+        </form>
+    </div>
+</div>

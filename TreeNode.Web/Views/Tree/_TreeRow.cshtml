@@ -1,0 +1,44 @@
+﻿@using TreeNodeView = TreeNode.Web.Dto.TreeNodeView
+@model TreeNodeView
+@{
+    var level = (int)(ViewData["Level"] ?? 0);
+    var padding = level * 20;
+    var hasChildren = Model.Children?.Any() == true;
+}
+
+<tr data-id="@Model.Id" data-parent-id="@Model.ParentId" style="display:@(level == 0 ? "" : "none")">
+    <td style="padding-right:@($"{padding}px")">
+        @if (hasChildren)
+        {
+            <span class="toggle-children text-primary" data-loaded="true" style="cursor:pointer">
+                <i class="bi bi-plus-square"></i>
+            </span>
+        }
+        else
+        {
+            <span style="display:inline-block; width:16px;"></span>
+        }
+        @Model.Title
+    </td>
+    <td>
+        <a class="btn btn-sm btn-primary" asp-action="Create" asp-route-parentId="@Model.Id">
+            <i class="bi bi-plus-lg"></i> فرزند
+        </a>
+        <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil"></i> ویرایش
+        </a>
+        <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@Model.Id">
+            <i class="bi bi-trash"></i> حذف
+        </a>
+    </td>
+</tr>
+
+@if (hasChildren)
+{
+    foreach (var child in Model.Children)
+    {
+        var newViewData = new ViewDataDictionary(ViewData);
+        newViewData["Level"] = level + 1;
+        @Html.Partial("_TreeRow", child, newViewData)
+    }
+}

@@ -1,0 +1,94 @@
+﻿@using TreeNodeView = TreeNode.Web.Dto.TreeNodeView
+@model List<TreeNodeView>
+
+@{
+    ViewData["Title"] = "مدیریت ساختار درختی";
+}
+
+<div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+    <h2 class="mb-0">
+        <i class="bi bi-diagram-3-fill text-primary"></i>
+        @ViewData["Title"]
+    </h2>
+    <a class="btn btn-success" asp-controller="Tree" asp-action="Create">
+        <i class="bi bi-plus-circle"></i> افزودن ریشه
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light fw-bold">
+        <i class="bi bi-list-ul"></i> لیست ساختار
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-bordered table-hover table-striped mb-0 align-middle text-center">
+            <thead class="table-primary">
+                <tr>
+                    <th style="width:70%">عنوان</th>
+                    <th style="width:30%">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @* سطح اول را با Partial لیستی رندر می‌کنیم *@
+                    @Html.Partial("_TreeRowsPartial", Model, new ViewDataDictionary(ViewData) { ["Level"] = 0 })
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="text-muted">هیچ داده‌ای ثبت نشده است</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).on("click", ".toggle-children", function () {
+            var icon = $(this).find("i");
+            var row = $(this).closest("tr");
+            var id = row.data("id");
+            var level = parseInt((row.find("td").css("padding-right") || "0").replace("px", "")) / 20;
+            var isExpanded = icon.hasClass("bi-dash-square");
+            var isLoaded = $(this).attr("data-loaded") === "true";
+
+            if (isExpanded) {
+                // بستن
+                icon.removeClass("bi-dash-square").addClass("bi-plus-square");
+                hideChildren(id);
+            } else {
+                icon.removeClass("bi-plus-square").addClass("bi-dash-square");
+
+                if (!isLoaded) {
+                    // Lazy Load
+                    $.get("/Tree/GetChildren", { parentId: id, level: level + 1 }, function (html) {
+                        row.after(html);
+                        $(this).attr("data-loaded", "true");
+                        showChildren(id);
+                    }.bind(this));
+                } else {
+                    showChildren(id);
+                }
+            }
+        });
+
+        function showChildren(parentId) {
+            $("tr[data-parent-id='" + parentId + "']").each(function () {
+                $(this).slideDown(200);
+            });
+        }
+
+        function hideChildren(parentId) {
+            $("tr[data-parent-id='" + parentId + "']").each(function () {
+                $(this).slideUp(200);
+                var childId = $(this).data("id");
+                hideChildren(childId);
+                $(this).find(".toggle-children i")
+                       .removeClass("bi-dash-square")
+                       .addClass("bi-plus-square");
+            });
+        }
+    </script>
+}
